@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" ng-app="recipeApp">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Recipe Management System</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  <script src="app.js"></script>
+</head>
+<body ng-controller="RecipeCtrl">
+  <header>
+    <h1>Recipe Management System</h1>
+  </header>
+
+  <main class="container">
+    <section class="form-section">
+      <h2 ng-show="!isEditing">Add New Recipe</h2>
+      <h2 ng-show="isEditing">Edit Recipe</h2>
+      <form name="recipeForm" ng-submit="isEditing ? updateRecipe() : addRecipe()" novalidate>
+        <label>Title *</label>
+        <input type="text" ng-model="form.title" required />
+
+        <label>Ingredients * (comma separated)</label>
+        <textarea ng-model="form.ingredients" required></textarea>
+
+        <label>Instructions *</label>
+        <textarea ng-model="form.instructions" required></textarea>
+
+        <label>Image (optional)</label>
+        <input type="file" accept="image/*" onchange="angular.element(this).scope().handleImage(this)" />
+
+        <div class="form-actions">
+          <button type="submit" ng-disabled="recipeForm.$invalid">{{ isEditing ? 'Update' : 'Add' }} Recipe</button>
+          <button type="button" class="secondary" ng-click="resetForm()">Clear</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="list-section">
+      <div class="list-header">
+        <input placeholder="Search by title or ingredient..." ng-model="searchText" />
+        <div class="counts">Total: {{ recipes.length }}</div>
+      </div>
+
+      <ul class="recipe-list">
+        <li ng-repeat="r in recipes | filter:searchFilter | orderBy:'title'" class="recipe-item">
+          <img ng-if="r.image" ng-src="{{r.image}}" alt="{{r.title}}" class="thumb" />
+          <div class="meta">
+            <h3>{{ r.title }}</h3>
+            <p class="small"><strong>Ingredients:</strong> {{ r.ingredients }}</p>
+          </div>
+          <div class="actions">
+            <button ng-click="viewRecipe($index)">View</button>
+            <button ng-click="startEdit($index)">Edit</button>
+            <button class="danger" ng-click="deleteRecipe($index)">Delete</button>
+          </div>
+        </li>
+        <li ng-if="(recipes | filter:searchFilter).length === 0" class="empty">No recipes found.</li>
+      </ul>
+    </section>
+
+    <aside class="viewer" ng-show="viewing !== null">
+      <div class="viewer-content">
+        <button class="close" ng-click="closeView()">×</button>
+        <h2>{{ viewing.title }}</h2>
+        <img ng-if="viewing.image" ng-src="{{viewing.image}}" alt="{{viewing.title}}" class="full-image" />
+        <h3>Ingredients</h3>
+        <ul class="ingredients-list">
+          <li ng-repeat="ingredient in parseIngredients(viewing.ingredients)">{{ ingredient }}</li>
+        </ul>
+        <h3>Instructions</h3>
+        <p ng-bind="viewing.instructions"></p>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <small>Built with AngularJS • LocalStorage persistence</small>
+  </footer>
+</body>
+</html>
